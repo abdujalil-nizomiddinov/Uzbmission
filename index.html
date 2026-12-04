@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a120e">
+<title>Kunlik Missiya</title>
+<style>
+:root{
+  --bg0:#081009; --bg1:#0d1a13; --bg2:#122218;
+  --card:rgba(255,255,255,.035);
+  --card2:rgba(255,255,255,.06);
+  --line:rgba(200,169,110,.14);
+  --line2:rgba(200,169,110,.28);
+  --gold:#c8a96e; --gold2:#e6cf9c;
+  --green:#3f8f6b; --green2:#5cbb8f; --green-soft:rgba(63,143,107,.16);
+  --red:#c05c5c; --red-soft:rgba(192,92,92,.14);
+  --text:#e9efe9; --dim:#9db3a6; --faint:#6d8278;
+  --r:20px; --r-sm:14px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  font-weight:400; font-size:14px; line-height:1.5; letter-spacing:.1px;
+  color:var(--text);
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(63,143,107,.16), transparent 60%),
+    radial-gradient(100% 50% at 100% 110%, rgba(200,169,110,.08), transparent 55%),
+    linear-gradient(180deg,var(--bg0),var(--bg1) 55%,var(--bg0));
+  min-height:100vh; min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  user-select:none;
+}
+#app{max-width:430px;margin:0 auto;min-height:100dvh;position:relative;
+  padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 108px);}
+/* ---------- header ---------- */
+.hdr{padding:6px 2px 18px;animation:fadeUp .5s var(--ease) both}
+.hdr .over{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:500}
+.hdr h1{font-size:27px;font-weight:500;letter-spacing:.2px;margin-top:4px}
+.hdr .sub{color:var(--dim);font-size:13px;margin-top:3px}
+.ringwrap{display:flex;align-items:center;gap:16px;margin:14px 0 6px}
+.ring{position:relative;width:86px;height:86px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .val b{font-size:19px;font-weight:500}
+.ring .val span{font-size:10px;color:var(--faint)}
+.hstats{flex:1;display:flex;flex-direction:column;gap:8px}
+.hstat{display:flex;justify-content:space-between;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 14px}
+.hstat span{color:var(--dim);font-size:12px}
+.hstat b{font-weight:500;font-size:14px;color:var(--gold2)}
+/* ---------- section titles ---------- */
+.stitle{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 12px}
+.stitle h2{font-size:16px;font-weight:500;letter-spacing:.3px}
+.stitle span{font-size:11px;color:var(--faint)}
+/* ---------- mission card ---------- */
+.list{display:flex;flex-direction:column;gap:12px}
+.mcard{
+  background:linear-gradient(160deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:16px;position:relative;overflow:hidden;
+  animation:fadeUp .45s var(--ease) both;
+  transition:transform .25s var(--ease), border-color .25s, opacity .3s;
+}
+.mcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--green2),var(--green));opacity:.85}
+.mcard:active{transform:scale(.985)}
+.mcard.done{border-color:rgba(63,143,107,.35)}
+.mcard.done .mtitle{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(155,179,166,.5)}
+.mtop{display:flex;align-items:flex-start;gap:12px}
+.chk{width:26px;height:26px;flex:none;margin-top:1px;border-radius:50%;
+  border:1.6px solid var(--line2);display:flex;align-items:center;justify-content:center;
+  transition:all .3s var(--ease);cursor:pointer;background:transparent}
+.chk svg{width:13px;height:13px;opacity:0;transform:scale(.4);transition:all .3s var(--ease)}
+.chk.on{background:var(--green);border-color:var(--green)}
+.chk.on svg{opacity:1;transform:scale(1)}
+.mbody{flex:1;min-width:0}
+.mtitle{font-size:15px;font-weight:500;letter-spacing:.2px;word-break:break-word}
+.mdesc{font-size:12.5px;color:var(--dim);margin-top:3px;word-break:break-word}
+.mmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--dim);
+  background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:20px;padding:3px 9px}
+.tag svg{width:11px;height:11px}
+.tag.prio-high{color:#e0a0a0;border-color:rgba(192,92,92,.35);background:var(--red-soft)}
+.tag.prio-med{color:var(--gold2);border-color:rgba(200,169,110,.35);background:rgba(200,169,110,.1)}
+.tag.prio-low{color:var(--green2);border-color:rgba(63,143,107,.35)}
+.mact{display:flex;gap:4px;flex:none}
+.ibtn{width:34px;height:34px;border-radius:11px;border:1px solid transparent;background:transparent;
+  color:var(--faint);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:all .25s var(--ease)}
+.ibtn svg{width:16px;height:16px}
+.ibtn:active{transform:scale(.9)}
+.ibtn:hover{color:var(--gold);background:rgba(200,169,110,.09)}
+.ibtn.del:hover{color:#e0a0a0;background:var(--red-soft)}
+.empty{text-align:center;padding:44px 20px;color:var(--faint);animation:fadeUp .5s var(--ease) both}
+.empty svg{width:44px;height:44px;opacity:.4;margin-bottom:12px}
+.empty p{font-size:13px}
+/* ---------- FAB ---------- */
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 76px);
+  width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;z-index:60;
+  background:linear-gradient(150deg,var(--green2),var(--green));
+  box-shadow:0 10px 30px rgba(63,143,107,.4), inset 0 1px 0 rgba(255,255,255,.3);
+  display:flex;align-items:center;justify-content:center;color:#07130d;
+  transition:transform .3s var(--ease), box-shadow .3s}
+.fab:active{transform:translateX(-50%) scale(.9)}
+.fab svg{width:24px;height:24px}
+/* ---------- bottom nav ---------- */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:rgba(10,18,13,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--line);
+  padding:8px 12px calc(env(safe-area-inset-bottom) + 10px)}
+.navin{max-width:430px;margin:0 auto;display:flex}
+.nbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;
+  background:none;border:none;color:var(--faint);cursor:pointer;font-size:10.5px;
+  font-family:inherit;letter-spacing:.4px;transition:color .25s}
+.nbtn svg{width:21px;height:21px;transition:transform .3s var(--ease)}
+.nbtn.on{color:var(--gold2)}
+.nbtn.on svg{transform:translateY(-1px)}
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(4,9,6,.66);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);z-index:80;opacity:0;pointer-events:none;transition:opacity .35s}
+.overlay.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:100%;max-width:430px;z-index:90;
+  background:linear-gradient(180deg,#14231a,#0e1a13);
+  border:1px solid var(--line2);border-bottom:none;border-radius:26px 26px 0 0;
+  padding:14px 22px calc(env(safe-area-inset-bottom) + 24px);
+  transition:transform .45s var(--ease);max-height:88dvh;overflow-y:auto}
+.sheet.open{transform:translate(-50%,0)}
+.grab{width:38px;height:4px;border-radius:4px;background:var(--line2);margin:0 auto 16px}
+.sheet h3{font-size:17px;font-weight:500;margin-bottom:16px;letter-spacing:.2px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;color:var(--faint);letter-spacing:1.2px;
+  text-transform:uppercase;margin-bottom:7px;font-weight:500}
+.inp{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:12px 14px;color:var(--text);font-size:14px;font-family:inherit;
+  outline:none;transition:border-color .25s;-webkit-appearance:none}
+.inp:focus{border-color:var(--green2)}
+textarea.inp{resize:none;min-height:76px;line-height:1.45}
+select.inp{appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239db3a6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 15px;border-radius:20px;border:1px solid var(--line);background:transparent;
+  color:var(--dim);font-size:12.5px;cursor:pointer;font-family:inherit;transition:all .25s var(--ease)}
+.chip.on{background:var(--green-soft);border-color:var(--green2);color:var(--green2)}
+.btn{width:100%;padding:14px;border:none;border-radius:var(--r-sm);cursor:pointer;
+  font-family:inherit;font-size:14.5px;font-weight:500;letter-spacing:.3px;
+  background:linear-gradient(150deg,var(--green2),var(--green));color:#07130d;
+  transition:transform .2s var(--ease), filter .25s;margin-top:6px}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--dim);margin-top:10px}
+.btn.danger{background:var(--red-soft);border:1px solid rgba(192,92,92,.4);color:#e0a0a0}
+.row2{display:flex;gap:10px}
+.row2 .field{flex:1}
+/* ---------- history ---------- */
+.dgroup{margin-bottom:22px;animation:fadeUp .5s var(--ease) both}
+.dhead{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 10px}
+.dhead h3{font-size:13.5px;font-weight:500;color:var(--gold2);letter-spacing:.4px}
+.dhead span{font-size:11px;color:var(--faint)}
+.hcard{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+.hcard .mrow{display:flex;align-items:center;gap:10px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.ok{background:var(--green2);box-shadow:0 0 8px rgba(92,187,143,.6)}
+.dot.no{background:var(--red);box-shadow:0 0 8px rgba(192,92,92,.5)}
+.hcard b{font-weight:500;font-size:14px;flex:1;min-width:0}
+.hcard .res{font-size:11px;padding:2px 9px;border-radius:12px;flex:none}
+.hcard .res.ok{color:var(--green2);background:var(--green-soft)}
+.hcard .res.no{color:#e0a0a0;background:var(--red-soft)}
+.hdetail{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.tl{position:relative;padding-left:20px}
+.tl::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;
+  background:linear-gradient(180deg,var(--line2),transparent)}
+.tlitem{position:relative;padding:7px 0;animation:fadeUp .4s var(--ease) both}
+.tlitem::before{content:"";position:absolute;left:-19px;top:13px;width:9px;height:9px;border-radius:50%;
+  background:var(--bg1);border:2px solid var(--gold)}
+.tlitem.okb::before{border-color:var(--green2)}
+.tlitem.nob::before{border-color:var(--red)}
+.tlitem .tt{font-size:12px;color:var(--dim)}
+.tlitem .ta{font-size:10.5px;color:var(--faint);margin-top:2px}
+.tlitem .old{font-size:11.5px;color:var(--faint);background:rgba(255,255,255,.03);
+  border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;line-height:1.5}
+.tlitem .old b{color:var(--dim);font-weight:500}
+.restorebtn{margin-top:7px;font-size:11px;padding:5px 12px;border-radius:14px;cursor:pointer;
+  background:rgba(200,169,110,.1);border:1px solid var(--line2);color:var(--gold2);font-family:inherit;
+  transition:all .25s}
+.restorebtn:active{transform:scale(.95)}
+/* ---------- stats ---------- */
+.scard{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:var(--r);padding:18px;margin-bottom:12px;animation:fadeUp .5s var(--ease) both}
+.scard h4{font-size:11px;color:var(--faint);letter-spacing:1.5px;text-transform:uppercase;
+  font-weight:500;margin-bottom:12px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sbox{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:var(--r-sm);
+  padding:14px;text-align:center}
+.sbox b{display:block;font-size:22px;font-weight:500;color:var(--gold2)}
+.sbox span{font-size:11px;color:var(--dim)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:6px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar .fill{width:100%;max-width:26px;border-radius:7px 7px 3px 3px;
+  background:linear-gradient(180deg,var(--green2),var(--green));min-height:3px;
+  transition:height .7s var(--ease)}
+.bar em{font-style:normal;font-size:9.5px;color:var(--faint)}
+.bar i{font-style:normal;font-size:10px;color:var(--dim)}
+/* ---------- toast ---------- */
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translate(-50%,-70px);
+  background:rgba(20,35,26,.95);border:1px solid var(--line2);color:var(--text);
+  padding:11px 20px;border-radius:30px;font-size:13px;z-index:120;opacity:0;
+  transition:all .45s var(--ease);pointer-events:none;backdrop-filter:blur(14px);
+  display:flex;align-items:center;gap:8px;max-width:86%}
+.toast svg{width:15px;height:15px;color:var(--green2);flex:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.view{display:none}
+.view.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(.96)}100%{transform:scale(1)}}
+::-webkit-scrollbar{width:0;height:0}
+@media (min-width:431px){#app,.navin,.sheet{max-width:430px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a2 2 0 01-2 2H8a2 2 0 01-2-2V6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1h13l-3 4 3 4H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16zm0 0c3-6 7-10 12-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8m0-5v5h5M12 7v5l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 016 6v0a6 6 0 01-6 6h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V9m0 0l-4 4m4-4l4 4M4 3h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M8 3h8a2 2 0 012 2v14a2 2 0 01-2 2H8a2 2 0 01-2-2V5a2 2 0 012-2zm2 6h4m-4 4h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</defs>
+</svg>
+
+<div id="app">
+  <!-- BUGUN -->
+  <section class="view on" id="v-today">
+    <div class="hdr">
+      <div class="over" id="d-over">—</div>
+      <h1>Kunlik Missiya</h1>
+      <div class="sub" id="d-sub">Bugungi rejangiz shu yerda</div>
+      <div class="ringwrap">
+        <div class="ring">
+          <svg width="86" height="86" viewBox="0 0 86 86">
+            <circle cx="43" cy="43" r="37" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="6"/>
+            <circle id="ring-fg" cx="43" cy="43" r="37" fill="none" stroke="url(#rg)" stroke-width="6"
+              stroke-linecap="round" stroke-dasharray="232.5" stroke-dashoffset="232.5"
+              style="transition:stroke-dashoffset .9s var(--ease)"/>
+            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#e6cf9c"/><stop offset="1" stop-color="#5cbb8f"/>
+            </linearGradient></defs>
+          </svg>
+          <div class="val"><b id="ring-pct">0%</b><span>bajarildi</span></div>
+        </div>
+        <div class="hstats">
+          <div class="hstat"><span>Seriya (kun)</span><b id="h-streak">0</b></div>
+          <div class="hstat"><span>Jami bajarilgan</span><b id="h-total">0</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="stitle"><h2>Bugungi missiyalar</h2><span id="t-count"></span></div>
+    <div class="list" id="today-list"></div>
+    <div class="empty" id="today-empty" style="display:none">
+      <svg><use href="#i-leaf"/></svg>
+      <p>Hozircha missiya yo'q.<br>Pastdagi tugma bilan yangi missiya yarating.</p>
+    </div>
+  </section>
+
+  <!-- TARIX -->
+  <section class="view" id="v-history">
+    <div class="hdr">
+      <div class="over">Arxiv</div>
+      <h1>Tarix</h1>
+      <div class="sub">Har bir missiyaning o'z tarixi — tahrirlar, sanalar va qaytarishlar</div>
+    </div>
+    <div id="history-list"></div>
+    <div class="empty" id="history-empty" style="display:none">
+      <svg><use href="#i-history"/></svg>
+      <p>Tarix hozircha bo'sh.<br>Kun tugagach missiyalar shu yerga tushadi.</p>
+    </div>
+  </section>
+
+  <!-- STATISTIKA -->
+  <section class="view" id="v-stats">
+    <div class="hdr">
+      <div class="over">Natijalar</div>
+      <h1>Statistika</h1>
+      <div class="sub">Muntazamligingiz dinamikasi</div>
+    </div>
+    <div class="sgrid" style="margin-bottom:12px">
+      <div class="sbox"><b id="s-streak">0</b><span>Joriy seriya</span></div>
+      <div class="sbox"><b id="s-longest">0</b><span>Eng uzun seriya</span></div>
+      <div class="sbox"><b id="s-total">0</b><span>Jami bajarilgan</span></div>
+      <div class="sbox"><b id="s-rate">0%</b><span>Umumiy muvaffaqiyat</span></div>
+    </div>
+    <div class="scard">
+      <h4>So'nggi 7 kun</h4>
+      <div class="bars" id="week-bars"></div>
+    </div>
+    <div class="scard">
+      <h4>Ma'lumotlar</h4>
+      <button class="btn ghost" id="btn-export">Ma'lumotlarni eksport qilish (JSON)</button>
+      <button class="btn ghost" onclick="document.getElementById('imp-file').click()">Import qilish</button>
+      <input type="file" id="imp-file" accept=".json" style="display:none">
+      <button class="btn danger" id="btn-wipe">Hammasini o'chirib tashlash</button>
+    </div>
+  </section>
+</div>
+
+<button class="fab" id="fab" aria-label="Yangi missiya"><svg><use href="#i-plus"/></svg></button>
+
+<nav class="nav"><div class="navin">
+  <button class="nbtn on" data-v="today"><svg><use href="#i-home"/></svg>Bugun</button>
+  <button class="nbtn" data-v="history"><svg><use href="#i-history"/></svg>Tarix</button>
+  <button class="nbtn" data-v="stats"><svg><use href="#i-chart"/></svg>Statistika</button>
+</div></nav>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- Yaratish / Tahrirlash oynasi -->
+<div class="sheet" id="sh-form">
+  <div class="grab"></div>
+  <h3 id="form-title">Yangi missiya</h3>
+  <div class="field"><label>Nomi</label><input class="inp" id="f-title" maxlength="80" placeholder="Missiya nomini yozing"></div>
+  <div class="field"><label>Tavsif (ixtiyoriy)</label><textarea class="inp" id="f-desc" maxlength="300" placeholder="Batafsil ma'lumot..."></textarea></div>
+  <div class="row2">
+    <div class="field"><label>Vaqt</label><input class="inp" type="time" id="f-time"></div>
+    <div class="field"><label>Kategoriya</label>
+      <select class="inp" id="f-cat">
+        <option>Shaxsiy</option><option>Ish</option><option>O'qish</option>
+        <option>Sport</option><option>Sog'liq</option><option>Boshqa</option>
+      </select>
+    </div>
+  </div>
+  <div class="field"><label>Muhimlik darajasi</label>
+    <div class="chips" id="f-prio">
+      <button class="chip" data-p="low">Past</button>
+      <button class="chip on" data-p="med">O'rta</button>
+      <button class="chip" data-p="high">Yuqori</button>
+    </div>
+  </div>
+  <button class="btn" id="f-save">Saqlash</button>
+  <button class="btn ghost" id="f-cancel">Bekor qilish</button>
+</div>
+
+<!-- Missiya tarixi oynasi -->
+<div class="sheet" id="sh-detail">
+  <div class="grab"></div>
+  <h3 id="d-title">Missiya tarixi</h3>
+  <div id="d-body"></div>
+  <button class="btn ghost" id="d-close">Yopish</button>
+</div>
+
+<div class="toast" id="toast"><svg><use href="#i-check"/></svg><span id="toast-t"></span></div>
+<script>
+"use strict";
+/* ================= YORDAMCHI FUNKSIYALAR ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const TZ = 'Asia/Tashkent';
+const pad = n => String(n).padStart(2,'0');
+function todayStr(){ return new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date()); }
+function nowISO(){ return new Date().toISOString(); }
+function fmtTime(iso){
+  const d = new Date(iso);
+  return pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function fmtDate(iso){
+  const d = new Date(iso);
+  return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear();
+}
+function uzDay(dateStr){ // YYYY-MM-DD
+  const d = new Date(dateStr+'T00:00:00');
+  return new Intl.DateTimeFormat('uz-UZ',{weekday:'long',day:'numeric',month:'long',timeZone:TZ}).format(d);
+}
+function kunOldin(iso){ // teskari count: "N kun oldin"
+  const now = new Date(new Date().toLocaleString('en-US',{timeZone:TZ}));
+  const past = new Date(iso);
+  const a = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const b = new Date(past.getFullYear(),past.getMonth(),past.getDate());
+  let n = Math.round((a-b)/86400000);
+  if(n<=0) return 'Bugun, '+fmtTime(iso);
+  if(n===1) return 'Kecha, '+fmtTime(iso);
+  return n+' kun oldin · '+fmtDate(iso);
+}
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ================= SAQLASH (localStorage — to'liq offline) ================= */
+const KEY = 'kunlik_missiya_v1';
+let data;
+function defData(){ return {missions:[], archive:[], lastDate:todayStr(), created:nowISO()}; }
+function load(){
+  try{ data = JSON.parse(localStorage.getItem(KEY)) || null; }catch(e){ data=null; }
+  if(!data || !Array.isArray(data.missions)) data = defData();
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+
+/* ================= KUN ALMASHINUVI (avtomatik yopilish) ================= */
+function rollover(){
+  const t = todayStr();
+  if(data.lastDate === t) return;
+  const oldDate = data.lastDate;
+  if(data.missions.length){
+    data.missions.forEach(m=>{
+      m.history.push({
+        at: nowISO(), action: m.done ? 'bajarildi' : 'bajarilmadi',
+        day: t, old: null
+      });
+      data.archive.unshift({...m, day: oldDate});
+    });
+    data.archive.sort((a,b)=> b.day.localeCompare(a.day) || (b.createdAt||'').localeCompare(a.createdAt||''));
+    data.missions = [];
+    toast('Yangi kun boshlandi. Kechagi missiyalar tarixga o\'tdi.');
+  }
+  data.lastDate = t;
+  save();
+}
+/* Har 30 soniyada tekshiruv — ekran ochiq qolsa ham toza ishlash uchun */
+setInterval(rollover, 30000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) rollover(); });
+
+/* ================= MISSIYA AMALLARI ================= */
+let editId = null, prioSel = 'med';
+
+function snapshot(m){ return {title:m.title, desc:m.desc, time:m.time, cat:m.cat, prio:m.prio}; }
+
+function addMission(f){
+  const m = {
+    id: uid(), title:f.title.trim(), desc:f.desc.trim(), time:f.time||'',
+    cat:f.cat, prio:f.prio, done:false, doneAt:null,
+    createdAt: nowISO(), history:[{at:nowISO(), action:'yaratildi', old:null}]
+  };
+  data.missions.unshift(m);
+  save(); renderToday(); toast('Missiya qo\'shildi');
+}
+function updateMission(id, f){
+  const m = data.missions.find(x=>x.id===id); if(!m) return;
+  m.history.push({at:nowISO(), action:'tahrirlandi', old:snapshot(m)});
+  Object.assign(m, {title:f.title.trim(), desc:f.desc.trim(), time:f.time||'', cat:f.cat, prio:f.prio});
+  save(); renderToday(); toast('O\'zgarish saqlandi');
+}
+function toggleDone(id){
+  const m = data.missions.find(x=>x.id===id); if(!m) return;
+  m.done = !m.done;
+  m.doneAt = m.done ? nowISO() : null;
+  m.history.push({at:nowISO(), action: m.done?'bajarildi':'qaytdi (bajarilmadi)', old:null});
+  save(); renderToday();
+}
+function deleteMission(id){
+  const i = data.missions.findIndex(x=>x.id===id); if(i<0) return;
+  const m = data.missions[i];
+  m.history.push({at:nowISO(), action:'o\'chirildi', old:snapshot(m)});
+  data.archive.unshift({...m, day:todayStr()});
+  data.missions.splice(i,1);
+  save(); renderToday(); toast('Missiya o\'chirildi');
+}
+
+/* ================= QAYTARISH (restore) ================= */
+function restoreEntry(mid, hIdx, archived){
+  const list = archived ? data.archive : data.missions;
+  const m = list.find(x=>x.id===mid); if(!m) return;
+  const h = m.history[hIdx];
+  if(!h || !h.old) return;
+  m.history.push({at:nowISO(), action:'qaytarildi (eski holat)', old:snapshot(m)});
+  Object.assign(m, {
+    title:h.old.title, desc:h.old.desc||'', time:h.old.time||'', cat:h.old.cat, prio:h.old.prio
+  });
+  save(); renderAll(); toast('Eski holat qaytarildi');
+  openDetail(mid, archived); // yangilangan tarixni ko'rsat
+}
+
+/* ================= RENDER: BUGUN ================= */
+const PRIO = {high:{t:'Yuqori',c:'prio-high'}, med:{t:'O\'rta',c:'prio-med'}, low:{t:'Past',c:'prio-low'}};
+function renderToday(){
+  const list = $('#today-list');
+  const ms = data.missions;
+  $('#t-count').textContent = ms.length ? ms.length+' ta' : '';
+  $('#today-empty').style.display = ms.length ? 'none' : 'block';
+  list.innerHTML = ms.map((m,i)=>`
+    <div class="mcard ${m.done?'done':''}" style="animation-delay:${i*0.05}s">
+      <div class="mtop">
+        <button class="chk ${m.done?'on':''}" onclick="toggleDone('${m.id}')" aria-label="Bajarildi">
+          <svg><use href="#i-check"/></svg>
+        </button>
+        <div class="mbody">
+          <div class="mtitle">${esc(m.title)}</div>
+          ${m.desc?`<div class="mdesc">${esc(m.desc)}</div>`:''}
+          <div class="mmeta">
+            ${m.time?`<span class="tag"><svg><use href="#i-clock"/></svg>${m.time}</span>`:''}
+            <span class="tag"><svg><use href="#i-leaf"/></svg>${esc(m.cat)}</span>
+            <span class="tag ${PRIO[m.prio].c}"><svg><use href="#i-flag"/></svg>${PRIO[m.prio].t}</span>
+          </div>
+        </div>
+        <div class="mact">
+          <button class="ibtn" onclick="openForm('${m.id}')" aria-label="Tahrirlash"><svg><use href="#i-edit"/></svg></button>
+          <button class="ibtn del" onclick="deleteMission('${m.id}')" aria-label="O'chirish"><svg><use href="#i-trash"/></svg></button>
+        </div>
+      </div>
+    </div>`).join('');
+  // ring
+  const done = ms.filter(m=>m.done).length;
+  const pct = ms.length ? Math.round(done/ms.length*100) : 0;
+  $('#ring-pct').textContent = pct+'%';
+  requestAnimationFrame(()=>{ $('#ring-fg').style.strokeDashoffset = 232.5*(1-pct/100); });
+  // header
+  const t = todayStr();
+  $('#d-over').textContent = uzDay(t);
+  $('#d-sub').textContent = ms.length
+    ? `${done}/${ms.length} bajarildi`
+    : 'Bugun uchun missiya qo\'shing';
+  $('#h-streak').textContent = calcStreak().cur;
+  $('#h-total').textContent = totalDone();
+}
+
+/* ================= RENDER: TARIX ================= */
+function renderHistory(){
+  const box = $('#history-list');
+  const arch = data.archive;
+  $('#history-empty').style.display = arch.length ? 'none' : 'block';
+  const groups = {};
+  arch.forEach(m=>{ (groups[m.day] = groups[m.day]||[]).push(m); });
+  const days = Object.keys(groups).sort((a,b)=>b.localeCompare(a));
+  box.innerHTML = days.map((d,gi)=>{
+    const items = groups[d];
+    const ok = items.filter(m=>m.done).length;
+    return `<div class="dgroup" style="animation-delay:${gi*0.06}s">
+      <div class="dhead"><h3>${uzDay(d)}</h3><span>${ok}/${items.length} bajarilgan</span></div>
+      ${items.map(m=>`
+      <div class="hcard">
+        <div class="mrow">
+          <span class="dot ${m.done?'ok':'no'}"></span>
+          <b>${esc(m.title)}</b>
+          <span class="res ${m.done?'ok':'no'}">${m.done?'Bajarildi':'Bajarilmadi'}</span>
+        </div>
+        <div style="margin-top:9px;display:flex;gap:8px;align-items:center">
+          <span class="tag"><svg><use href="#i-history"/></svg>${m.history.length} ta yozuv</span>
+          <button class="restorebtn" style="margin-top:0;margin-left:auto" onclick="openDetail('${m.id}',true)">Tarixni ko'rish</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function openDetail(mid, archived){
+  const m = (archived?data.archive:data.missions).find(x=>x.id===mid);
+  if(!m) return;
+  const ACT = {yaratildi:'Yaratildi', 'tahrirlandi':'Tahrirlangan', 'bajarildi':'Bajarilgan',
+    'bajarilmadi':'Bajarilmagan', 'qaytarildi (eski holat)':'Qaytarilgan',
+    'qaytdi (bajarilmadi)':'Qaytarilgan (bajarilmadi)', 'o\'chirildi':'O\'chirilgan'};
+  $('#d-title').textContent = m.title;
+  const rows = [...m.history].reverse().map((h,i)=>{
+    const cls = h.action==='bajarildi'?'okb':(h.action==='bajarilmadi'?'nob':'');
+    const old = h.old ? `
+      <div class="old">
+        <b>Oldingi holat:</b> ${esc(h.old.title)}
+        ${h.old.desc?`<br>${esc(h.old.desc)}`:''}
+        <br><span style="font-size:10.5px">${esc(h.old.time||'—')} · ${esc(h.old.cat)} · ${PRIO[h.old.prio].t}</span>
+      </div>
+      <button class="restorebtn" onclick="restoreEntry('${m.id}',${m.history.indexOf(h)},${archived})">
+        <svg style="width:11px;height:11px;vertical-align:-1px"><use href="#i-undo"/></svg> Shu holatni qaytarish
+      </button>` : '';
+    return `<div class="tlitem ${cls}" style="animation-delay:${i*0.04}s">
+      <div class="tt">${ACT[h.action]||h.action}</div>
+      <div class="ta">${kunOldin(h.at)}</div>
+      ${old}
+    </div>`;
+  }).join('');
+  $('#d-body').innerHTML = `<div class="tl">${rows}</div>`;
+  openSheet('#sh-detail');
+}
+
+/* ================= STATISTIKA ================= */
+function totalDone(){
+  return data.archive.filter(m=>m.done).length;
+}
+function calcStreak(){
+  const days = {};
+  data.archive.forEach(m=>{ if(m.done){ (days[m.day]=days[m.day]||[]).push(m); } });
+  // joriy seriya: bugun yoki kechadan boshlab orqaga
+  const now = new Date(new Date().toLocaleString('en-US',{timeZone:TZ}));
+  let cur = 0, d = new Date(now);
+  const anyToday = data.missions.some(m=>m.done);
+  if(!anyToday) d.setDate(d.getDate()-1);
+  const fmt = x => x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
+  while(days[fmt(d)]){ cur++; d.setDate(d.getDate()-1); }
+  // eng uzun
+  const keys = Object.keys(days).sort();
+  let longest=0, run=0, prev=null;
+  keys.forEach(k=>{
+    if(prev){
+      const diff = Math.round((new Date(k)-new Date(prev))/86400000);
+      run = diff===1 ? run+1 : 1;
+    } else run=1;
+    longest = Math.max(longest,run); prev=k;
+  });
+  return {cur, longest};
+}
+function renderStats(){
+  const {cur,longest} = calcStreak();
+  const tot = totalDone();
+  const totAll = data.archive.length;
+  $('#s-streak').textContent = cur;
+  $('#s-longest').textContent = longest;
+  $('#s-total').textContent = tot;
+  $('#s-rate').textContent = totAll ? Math.round(tot/totAll*100)+'%' : '0%';
+  // 7 kunlik diagramma
+  const now = new Date(new Date().toLocaleString('en-US',{timeZone:TZ}));
+  let html = '';
+  for(let i=6;i>=0;i--){
+    const d = new Date(now); d.setDate(d.getDate()-i);
+    const ds = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    let done=0, all=0;
+    data.archive.forEach(m=>{ if(m.day===ds){ all++; if(m.done) done++; } });
+    if(ds===todayStr()){ data.missions.forEach(m=>{ all++; if(m.done) done++; }); }
+    const pct = all?Math.round(done/all*100):0;
+    const lbl = i===0?'Bug.':new Intl.DateTimeFormat('uz-UZ',{weekday:'short',timeZone:TZ}).format(d);
+    html += `<div class="bar"><i>${pct}%</i><div class="fill" style="height:${Math.max(pct,3)}%"></div><em>${lbl}</em></div>`;
+  }
+  $('#week-bars').innerHTML = html;
+}
+
+/* ================= SHEET / MODAL ================= */
+function openSheet(sel){ $(sel).classList.add('open'); $('#overlay').classList.add('open'); }
+function closeSheets(){ $$('.sheet').forEach(s=>s.classList.remove('open')); $('#overlay').classList.remove('open'); }
+$('#overlay').addEventListener('click', closeSheets);
+
+function openForm(id){
+  editId = id||null;
+  const m = id ? data.missions.find(x=>x.id===id) : null;
+  $('#form-title').textContent = m ? 'Missiyani tahrirlash' : 'Yangi missiya';
+  $('#f-title').value = m?m.title:'';
+  $('#f-desc').value = m?(m.desc||''):'';
+  $('#f-time').value = m?(m.time||''):'';
+  $('#f-cat').value = m?m.cat:'Shaxsiy';
+  prioSel = m?m.prio:'med';
+  $$('#f-prio .chip').forEach(c=>c.classList.toggle('on', c.dataset.p===prioSel));
+  openSheet('#sh-form');
+  setTimeout(()=>$('#f-title').focus(), 450);
+}
+$$('#f-prio .chip').forEach(c=>c.addEventListener('click',()=>{
+  prioSel = c.dataset.p;
+  $$('#f-prio .chip').forEach(x=>x.classList.toggle('on', x===c));
+}));
+$('#f-save').addEventListener('click',()=>{
+  const title = $('#f-title').value.trim();
+  if(!title){ toast('Missiya nomini yozing'); $('#f-title').focus(); return; }
+  const f = {title, desc:$('#f-desc').value, time:$('#f-time').value, cat:$('#f-cat').value, prio:prioSel};
+  if(editId) updateMission(editId, f); else addMission(f);
+  editId = null; closeSheets();
+});
+$('#f-cancel').addEventListener('click', closeSheets);
+$('#d-close').addEventListener('click', closeSheets);
+$('#fab').addEventListener('click', ()=>openForm());
+
+/* ================= NAVIGATSIYA ================= */
+$$('.nbtn').forEach(b=>b.addEventListener('click',()=>{
+  $$('.nbtn').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  $$('.view').forEach(v=>v.classList.remove('on'));
+  $('#v-'+b.dataset.v).classList.add('on');
+  $('#fab').style.display = b.dataset.v==='today' ? 'flex' : 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(b.dataset.v==='history') renderHistory();
+  if(b.dataset.v==='stats') renderStats();
+}));
+
+/* ================= TOAST ================= */
+let toastT;
+function toast(msg){
+  $('#toast-t').textContent = msg;
+  const t = $('#toast'); t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ================= EKSPORT / IMPORT / TOZALASH ================= */
+$('#btn-export').addEventListener('click',()=>{
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'kunlik-missiya-'+todayStr()+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('Fayl yuklab olindi');
+});
+$('#imp-file').addEventListener('change', e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ try{
+      const d = JSON.parse(r.result);
+      if(!Array.isArray(d.missions)) throw 0;
+      data = d; save(); renderAll(); toast('Ma\'lumotlar tiklandi');
+    }catch(_){ toast('Fayl formati noto\'g\'ri'); } };
+  r.readAsText(f); e.target.value='';
+});
+$('#btn-wipe').addEventListener('click',()=>{
+  if(confirm('Barcha ma\'lumotlar butunlay o\'chiriladi. Davom etasizmi?')){
+    data = defData(); save(); renderAll(); toast('Hammasi tozalandi');
+  }
+});
+
+/* ================= RENDER ALL + INIT ================= */
+function renderAll(){ renderToday(); renderHistory(); renderStats(); }
+load(); rollover(); renderToday();
+
+/* Ager internet uzilsa ham ishlashi — xatoliklarni yutish */
+window.addEventListener('error', e=>{ console.warn('xato:', e.message); });
+</script>
+</body>
+</html>
